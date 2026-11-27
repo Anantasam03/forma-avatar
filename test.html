@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB Connection Tester</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #f5f3ff);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 750px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #222;
+        }
+
+        p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #6366f1;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4f46e5;
+        }
+
+        #result {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block !important;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            display: block !important;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>MongoDB Connection Tester</h2>
+    <p>Enter your MongoDB connection URL to test connectivity.</p>
+
+    <label>MongoDB Connection URL</label>
+
+    <input
+        type="text"
+        id="mongoUrl"
+        placeholder="URL"
+    >
+
+    <button onclick="testConnection()">Test Connection</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+    async function testConnection() {
+
+        const mongoUrl = document.getElementById('mongoUrl').value.trim();
+        const result = document.getElementById('result');
+
+        if (!mongoUrl) {
+            result.className = 'error';
+            result.textContent = 'Please enter MongoDB connection URL.';
+            return;
+        }
+
+        result.className = '';
+        result.style.display = 'block';
+        result.textContent = 'Testing connection...';
+
+        try {
+            const response = await fetch('test_mongodb_api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    mongo_url: mongoUrl
+                })
+            });
+
+            const data = await response.json();
+
+            result.className = data.success ? 'success' : 'error';
+            result.textContent = data.message;
+
+        } catch (error) {
+            result.className = 'error';
+            result.textContent = 'Unable to connect to testing API.';
+        }
+    }
+</script>
+
+</body>
+</html>
